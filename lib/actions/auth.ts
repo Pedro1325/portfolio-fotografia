@@ -19,6 +19,12 @@ export async function registerPhotographer(input: {
     return { error: "Preencha nome, e-mail e uma senha com pelo menos 6 caracteres." };
   }
 
+  // Em ambiente de produção e portfólio individual, o cadastro público é desabilitado após a criação do admin
+  const userCount = await prisma.user.count();
+  if (userCount > 0) {
+    return { error: "O cadastro público está desabilitado neste portfólio. Por favor, acesse a página de login." };
+  }
+
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
     return { error: "Já existe uma conta com esse e-mail." };

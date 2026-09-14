@@ -41,6 +41,16 @@ export default function AddPhotoForm({ categories, onUpload, onStatus }: AddPhot
       return;
     }
 
+    const selectedFile = elements.file.files[0];
+    if (selectedFile.size > 4.5 * 1024 * 1024) {
+      const mb = (selectedFile.size / (1024 * 1024)).toFixed(1);
+      onStatus(
+        `A foto tem ${mb}MB. O limite máximo da Vercel é 4.5MB. Reduza a resolução ou comprima a imagem antes de enviar.`,
+        true
+      );
+      return;
+    }
+
     setIsUploading(true);
     const formData = new FormData(form);
     const result = await onUpload(formData);
@@ -132,6 +142,7 @@ export default function AddPhotoForm({ categories, onUpload, onStatus }: AddPhot
 
         {preview && (
           <div className="col-span-full bg-brand-bg-inset p-3.5 rounded border border-brand-line-soft flex items-center gap-4 text-xs text-brand-ink-soft mt-2" aria-live="polite">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={preview} alt="Pré-visualização" className="w-16 h-16 object-cover rounded shadow-sm" />
             <p>Pré-visualização — clique em &quot;Enviar foto&quot; pra salvar de verdade.</p>
           </div>

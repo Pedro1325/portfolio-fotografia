@@ -13,7 +13,7 @@ import type { Photographer, Category } from "@/lib/types";
 import { slugify } from "@/lib/adminHelpers";
 
 
- 
+
 async function getCurrentPortfolioId(): Promise<string> {
   const session = await getServerSession(authOptions);
   if (!session?.user) throw new Error("Não autenticado.");
@@ -55,12 +55,19 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/png": "png",
   "image/webp": "webp",
 };
-const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // 8MB
+const MAX_UPLOAD_BYTES = 4.5 * 1024 * 1024;
 
 async function saveUploadedFile(categorySlug: string, filename: string, file: File): Promise<string> {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const blob = await put(`${categorySlug}/${filename}`, file, { access: "public" });
     return blob.url;
+  }
+
+
+  if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+    throw new Error(
+      "O armazenamento em nuvem (Vercel Blob) não está configurado. Crie um 'Blob Store' no painel da Vercel (aba Storage > Blob) e faça um novo Deploy."
+    );
   }
 
   const uploadDir = path.join(process.cwd(), "public", "uploads", categorySlug);
@@ -75,107 +82,121 @@ export type UploadPhotoResult =
   | { id: string; category: string; src: string; caption: string; featured: boolean; selected: boolean; order: number };
 
 export async function uploadPhoto(formData: FormData): Promise<UploadPhotoResult> {
-  const portfolioId = await getCurrentPortfolioId();
+  try {
+    const portfolioId = await getCurrentPortfolioId();
 
-  const categorySlug = String(formData.get("category") || "");
-  const caption = String(formData.get("caption") || "").trim();
-  const featured = formData.get("featured") === "on";
-  const file = formData.get("file");
+    const categorySlug = String(formData.get("category") || "");
+    const caption = String(formData.get("caption") || "").trim();
+    const featured = formData.get("featured") === "on";
+    const file = formData.get("file");
 
-  if (!(file instanceof File) || file.size === 0) {
-    return { error: "Selecione um arquivo de imagem." };
+    if (!(file instanceof File) || file.size === 0) {
+      return { error: "Selecione um arquivo de imagem." };
+    }
+    const ext = ALLOWED_TYPES[file.type];
+    if (!ext) {
+      return { error: "Formato não aceito. Envie um arquivo JPG, PNG ou WebP." };
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return { error: "Arquivo muito grande (máximo 4.5MB para Vercel). Reduza a resolução ou comprima a imagem." };
+    }
+
+    const category = await prisma.category.findFirst({
+      where: {
+        portfolioId,
+        OR: [{ slug: categorySlug }, { id: categorySlug }],
+      },
+      select: { id: true, slug: true },
+    });
+    if (!category) {
+      return { error: "Categoria não encontrada." };
+    }
+
+    const filename = `${randomUUID()}.${ext}`;
+    const src = await saveUploadedFile(category.slug, filename, file);
+
+    const last = await prisma.photo.findFirst({
+      where: { portfolioId, categoryId: category.id },
+      orderBy: { order: "desc" },
+      select: { order: true },
+    });
+
+    const created = await prisma.photo.create({
+      data: {
+        portfolioId,
+        categoryId: category.id,
+        src,
+        caption,
+        featured,
+        selected: true,
+        order: (last?.order ?? 0) + 1,
+      },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin");
+    return {
+      id: created.id,
+      category: category.slug,
+      src: created.src as string,
+      caption: created.caption ?? "",
+      featured: created.featured,
+      selected: created.selected,
+      order: created.order,
+    };
+  } catch (err: unknown) {
+    console.error("Erro em uploadPhoto:", err);
+    return {
+      error: err instanceof Error ? err.message : "Erro ao enviar a foto para o servidor.",
+    };
   }
-  const ext = ALLOWED_TYPES[file.type];
-  if (!ext) {
-    return { error: "Formato não aceito. Envie um arquivo JPG, PNG ou WebP." };
-  }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    return { error: "Arquivo muito grande (máximo 8MB)." };
-  }
-
-  const category = await prisma.category.findFirst({
-    where: {
-      portfolioId,
-      OR: [{ slug: categorySlug }, { id: categorySlug }],
-    },
-    select: { id: true, slug: true },
-  });
-  if (!category) {
-    return { error: "Categoria não encontrada." };
-  }
-
-  const filename = `${randomUUID()}.${ext}`;
-  const src = await saveUploadedFile(category.slug, filename, file);
-
-  const last = await prisma.photo.findFirst({
-    where: { portfolioId, categoryId: category.id },
-    orderBy: { order: "desc" },
-    select: { order: true },
-  });
-
-  const created = await prisma.photo.create({
-    data: {
-      portfolioId,
-      categoryId: category.id,
-      src,
-      caption,
-      featured,
-      selected: true,
-      order: (last?.order ?? 0) + 1,
-    },
-  });
-
-  revalidatePath("/");
-  revalidatePath("/admin");
-  return {
-    id: created.id,
-    category: category.slug,
-    src: created.src as string,
-    caption: created.caption ?? "",
-    featured: created.featured,
-    selected: created.selected,
-    order: created.order,
-  };
 }
 
 export async function replacePhotoFile(
   photoId: string,
   formData: FormData
 ): Promise<{ error?: string; src?: string }> {
-  const portfolioId = await getCurrentPortfolioId();
-  const file = formData.get("file");
+  try {
+    const portfolioId = await getCurrentPortfolioId();
+    const file = formData.get("file");
 
-  if (!(file instanceof File) || file.size === 0) {
-    return { error: "Selecione um arquivo de imagem." };
+    if (!(file instanceof File) || file.size === 0) {
+      return { error: "Selecione um arquivo de imagem." };
+    }
+    const ext = ALLOWED_TYPES[file.type];
+    if (!ext) {
+      return { error: "Formato não aceito. Envie um arquivo JPG, PNG ou WebP." };
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return { error: "Arquivo muito grande (máximo 4.5MB para Vercel). Reduza a resolução ou comprima a imagem." };
+    }
+
+    const photo = await prisma.photo.findUnique({
+      where: { id: photoId, portfolioId },
+      include: { category: true },
+    });
+    if (!photo) {
+      return { error: "Foto não encontrada." };
+    }
+
+    const folder = photo.category?.slug || "geral";
+    const filename = `${randomUUID()}.${ext}`;
+    const src = await saveUploadedFile(folder, filename, file);
+
+    await prisma.photo.update({
+      where: { id: photoId, portfolioId },
+      data: { src },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin");
+    return { src };
+  } catch (err: unknown) {
+    console.error("Erro em replacePhotoFile:", err);
+    return {
+      error: err instanceof Error ? err.message : "Erro ao substituir a foto.",
+    };
   }
-  const ext = ALLOWED_TYPES[file.type];
-  if (!ext) {
-    return { error: "Formato não aceito. Envie um arquivo JPG, PNG ou WebP." };
-  }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    return { error: "Arquivo muito grande (máximo 8MB)." };
-  }
-
-  const photo = await prisma.photo.findUnique({
-    where: { id: photoId, portfolioId },
-    include: { category: true },
-  });
-  if (!photo) {
-    return { error: "Foto não encontrada." };
-  }
-
-  const folder = photo.category?.slug || "geral";
-  const filename = `${randomUUID()}.${ext}`;
-  const src = await saveUploadedFile(folder, filename, file);
-
-  await prisma.photo.update({
-    where: { id: photoId, portfolioId },
-    data: { src },
-  });
-
-  revalidatePath("/");
-  revalidatePath("/admin");
-  return { src };
 }
 
 export async function updateCategory(
@@ -293,30 +314,37 @@ export async function updatePhotographer(patch: Partial<Photographer>) {
 
 
 export async function uploadAvatar(formData: FormData): Promise<{ avatar?: string; error?: string }> {
-  const portfolioId = await getCurrentPortfolioId();
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) {
-    return { error: "Selecione um arquivo de imagem." };
-  }
-  const ext = ALLOWED_TYPES[file.type];
-  if (!ext) {
-    return { error: "Formato não aceito. Envie um arquivo JPG, PNG ou WebP." };
-  }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    return { error: "Arquivo muito grande (máximo 8MB)." };
-  }
+  try {
+    const portfolioId = await getCurrentPortfolioId();
+    const file = formData.get("file");
+    if (!(file instanceof File) || file.size === 0) {
+      return { error: "Selecione um arquivo de imagem." };
+    }
+    const ext = ALLOWED_TYPES[file.type];
+    if (!ext) {
+      return { error: "Formato não aceito. Envie um arquivo JPG, PNG ou WebP." };
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return { error: "Arquivo muito grande (máximo 4.5MB para Vercel). Reduza a resolução ou comprima a imagem." };
+    }
 
-  const filename = `avatar-${randomUUID()}.${ext}`;
-  const avatar = await saveUploadedFile("perfil", filename, file);
+    const filename = `avatar-${randomUUID()}.${ext}`;
+    const avatar = await saveUploadedFile("perfil", filename, file);
 
-  await prisma.portfolio.update({
-    where: { id: portfolioId },
-    data: { avatar },
-  });
+    await prisma.portfolio.update({
+      where: { id: portfolioId },
+      data: { avatar },
+    });
 
-  revalidatePath("/");
-  revalidatePath("/admin");
-  return { avatar };
+    revalidatePath("/");
+    revalidatePath("/admin");
+    return { avatar };
+  } catch (err: unknown) {
+    console.error("Erro em uploadAvatar:", err);
+    return {
+      error: err instanceof Error ? err.message : "Erro ao atualizar foto de perfil.",
+    };
+  }
 }
 
 type ThemePatch = Partial<

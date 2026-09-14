@@ -22,6 +22,15 @@ export default function PhotographerProfileForm({
     const file = e.target.files && e.target.files[0];
     if (!file) return;
 
+    if (file.size > 4.5 * 1024 * 1024) {
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      alert(
+        `A foto de perfil tem ${mb}MB.\nO limite máximo na Vercel é de 4.5MB.\n\nPor favor, escolha uma imagem menor ou comprima-a antes de enviar.`
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
     setIsUploading(true);
     try {
       await onAvatarUpload(file);

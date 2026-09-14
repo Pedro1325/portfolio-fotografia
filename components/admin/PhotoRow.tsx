@@ -30,6 +30,15 @@ export default function PhotoRow({ photo, onChange, onRemove, onReplaceFile }: P
     const file = e.target.files && e.target.files[0];
     if (!file) return;
 
+    if (file.size > 4.5 * 1024 * 1024) {
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      alert(
+        `A foto selecionada tem ${mb}MB.\nO limite máximo para envio direto na Vercel é de 4.5MB por foto.\n\nPor favor, reduza a resolução ou comprima a imagem (ex: formato WebP ou JPEG) antes de enviar.`
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
     setIsUploading(true);
     try {
       await onReplaceFile(photo.id, file);
@@ -53,6 +62,7 @@ export default function PhotoRow({ photo, onChange, onRemove, onReplaceFile }: P
               não encontrada
             </span>
           ) : (
+            /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={photo.src}
               alt=""
