@@ -64,7 +64,7 @@ function LoginForm() {
             />
           </div>
 
-          {error && <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded px-3 py-2">{error}</p>}
+          {error && <p className="text-sm text-rose-300 bg-rose-500/100/10 border border-rose-500/30 rounded px-3 py-2">{error}</p>}
 
           <button
             type="submit"

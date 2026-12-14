@@ -53,7 +53,7 @@ export default function CategoryTable({
                     onRemoveCategory(category.id);
                   }
                 }}
-                className="text-xs text-rose-600 hover:text-rose-800 font-semibold px-2.5 py-1 rounded hover:bg-rose-50 border border-rose-200 transition"
+                className="text-xs text-rose-400 hover:text-rose-300 font-semibold px-2.5 py-1 rounded hover:bg-rose-500/10 border border-rose-500/30 transition"
               >
                 Excluir Álbum
               </button>

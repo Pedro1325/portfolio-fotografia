@@ -1,30 +1,20 @@
-import PhotoFrame from "./PhotoFrame";
-import Reveal from "./Reveal";
-import type { PortfolioData, Photo } from "@/lib/types";
+import type { PortfolioData } from "@/lib/types";
 
 export default function AboutSection({ data }: { data: PortfolioData }) {
-  const profilePhoto: Photo = {
-    id: "profile",
-    category: "editorial",
-    src: data.photographer.avatar || "/fotos/editorial/foto_perfil.jpeg",
-    caption: data.photographer.name,
-    featured: true,
-    selected: true,
-    order: 0,
-  };
+  const p = data.photographer;
+  const avatar = p.avatar || "/fotos/editorial/foto_perfil.jpeg";
 
   return (
-    <section className="py-20 px-6 max-w-5xl mx-auto" id="sobre">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 items-center">
-        <Reveal className="md:col-span-5 flex justify-center" aria-label="Foto da fotógrafa">
-          <PhotoFrame photo={profilePhoto} index={0} rotate={false} />
-        </Reveal>
-        <Reveal className="md:col-span-7 bg-brand-paper p-8 md:p-10 rounded-card shadow-card border border-brand-line-soft/60 relative flex flex-col gap-2">
-          <p className="font-hand text-2xl text-brand-accent-strong">sobre mim</p>
-          <h2 className="font-display text-4xl sm:text-5xl text-brand-ink">{data.photographer.name}</h2>
-          <p className="font-sans text-xs uppercase tracking-widest font-semibold text-brand-gold">{data.photographer.role}</p>
-          <p className="font-sans text-base leading-relaxed text-brand-ink-soft mt-3 whitespace-pre-line">{data.photographer.bio}</p>
-        </Reveal>
+    <section id="sobre" className="px-6 md:px-10 py-16 scroll-mt-4">
+      <h2 className="text-[11px] uppercase tracking-[0.14em] mb-8">Sobre mim</h2>
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-8 md:gap-12 max-w-4xl">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={avatar} alt={p.name} loading="lazy" className="w-full aspect-[4/5] object-cover" />
+        <div className="flex flex-col gap-3">
+          <p className="text-lg">{p.name}</p>
+          {p.role && <p className="text-[11px] uppercase tracking-[0.14em] text-brand-ink-faint">{p.role}</p>}
+          <p className="text-sm leading-relaxed text-brand-ink-soft whitespace-pre-line mt-2">{p.bio}</p>
+        </div>
       </div>
     </section>
   );

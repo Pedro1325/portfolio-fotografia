@@ -1,16 +1,9 @@
-import Link from "next/link";
-import { LockIcon } from "./icons";
 import type { PortfolioData } from "@/lib/types";
 
 export default function Footer({ data }: { data: PortfolioData }) {
-  const year = new Date().getFullYear();
-
   return (
-    <footer className="py-12 px-6 border-t border-brand-line-soft/80 bg-brand-bg-raised text-center flex flex-col items-center gap-3 text-xs text-brand-ink-faint">
-      <p className="font-hand text-base md:text-lg text-brand-ink-soft">Horários combinados com carinho — confirme direitinho antes de marcar.</p>
-      <p className="text-xs text-brand-ink-faint">
-        © {year} {data.photographer.name}. Todos os direitos reservados.
-      </p>
+    <footer className="px-6 md:px-10 py-10 text-xs text-brand-ink-faint">
+      © {new Date().getFullYear()} {data.photographer.name}. Todos os direitos reservados.
     </footer>
   );
 }

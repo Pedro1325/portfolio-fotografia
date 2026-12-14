@@ -5,26 +5,26 @@
 @tailwind utilities;
 
 :root {
-  --brand-bg: #fdf4ee;
-  --brand-bg-tint: #fbe9ee;
-  --brand-bg-raised: #ffffff;
-  --brand-bg-inset: #fbe9ee;
-  --brand-line: rgba(90, 51, 65, 0.18);
-  --brand-line-soft: rgba(90, 51, 65, 0.1);
-  --brand-ink: #5a3341;
-  --brand-ink-soft: rgba(90, 51, 65, 0.72);
-  --brand-ink-faint: rgba(90, 51, 65, 0.5);
-  --brand-accent: #e0709e;
-  --brand-accent-strong: #c94f7f;
-  --brand-accent-deep: #b83d6b;
-  --brand-accent-soft: #f7c9d9;
-  --brand-accent-ink: #fff9f6;
-  --brand-paper: #ffffff;
-  --brand-paper-ink: #5a3341;
+  --brand-bg: #000000;
+  --brand-bg-tint: #111111;
+  --brand-bg-raised: #0d0d0d;
+  --brand-bg-inset: #111111;
+  --brand-line: rgba(255, 255, 255, 0.18);
+  --brand-line-soft: rgba(255, 255, 255, 0.1);
+  --brand-ink: #f5f5f5;
+  --brand-ink-soft: rgba(245, 245, 245, 0.75);
+  --brand-ink-faint: rgba(245, 245, 245, 0.5);
+  --brand-accent: #ffffff;
+  --brand-accent-strong: #ffffff;
+  --brand-accent-deep: #ffffff;
+  --brand-accent-soft: #111111;
+  --brand-accent-ink: #000000;
+  --brand-paper: #0d0d0d;
+  --brand-paper-ink: #f5f5f5;
   --brand-gold: #cf9f5f;
   --brand-gold-soft: #e8d3ad;
-  --font-display: "Alex Brush", "Segoe Script", cursive;
-  --font-hand: "Caveat", "Segoe Script", cursive;
+  --font-display: "Poppins", "Segoe UI", sans-serif;
+  --font-hand: "Poppins", "Segoe UI", sans-serif;
   --font-body: "Poppins", "Segoe UI", sans-serif;
 }
 
@@ -38,11 +38,4 @@
   }
 }
 
-.bg-checkered {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--brand-bg-inset, #fbe9ee) 0 2px,
-    var(--brand-paper, #fffaf3) 2px 14px
-  );
-}
 

@@ -66,7 +66,7 @@ export default function AddCategoryForm({ existingCount, onCreate, onStatus }: A
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="px-4 py-2 bg-brand-accent-deep hover:bg-brand-accent-strong text-brand-accent-ink text-xs font-semibold uppercase tracking-wider rounded-full shadow-sm transition"
+          className="px-4 py-2 bg-brand-accent-deep hover:bg-brand-accent-strong text-brand-accent-ink text-xs font-semibold uppercase tracking-wider rounded-sm shadow-sm transition"
         >
           {open ? "Cancelar" : "+ Novo Álbum / Categoria"}
         </button>

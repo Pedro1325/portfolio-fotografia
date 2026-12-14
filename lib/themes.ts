@@ -13,6 +13,17 @@ export interface ThemeConfig {
 
 export const THEME_PRESETS: ThemeConfig[] = [
   {
+    id: "galeria-preto",
+    name: "Galeria Preto",
+    description: "Fundo preto, menu lateral e fotos em destaque.",
+    bgPrimary: "#000000",
+    bgTint: "#111111",
+    accentColor: "#ffffff",
+    accentInk: "#000000",
+    textColor: "#f5f5f5",
+    fontFamily: "sans",
+  },
+  {
     id: "romantico",
     name: "Romântico Scrapbook",
     description: "Tons suaves de rosa, papel creme e laços rosé.",

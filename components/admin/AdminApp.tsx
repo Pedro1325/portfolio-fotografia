@@ -264,10 +264,10 @@ export default function AdminApp({ initialData }: { initialData: PortfolioData }
           <h1 className="font-display text-2xl md:text-3xl text-brand-ink">Área da fotógrafa</h1>
           <div className="flex items-center gap-3">
             <p
-              className={`text-xs font-medium px-3 py-1 rounded-full ${
+              className={`text-xs font-medium px-3 py-1 rounded-sm ${
                 statusError
-                  ? "bg-rose-100 text-rose-700 border border-rose-200"
-                  : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  ? "bg-rose-500/100/10 text-rose-300 border border-rose-500/30"
+                  : "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
               }`}
               role="status"
               aria-live="polite"
@@ -277,7 +277,7 @@ export default function AdminApp({ initialData }: { initialData: PortfolioData }
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="text-xs font-semibold uppercase tracking-wider text-brand-ink-soft hover:text-rose-700 transition-colors"
+              className="text-xs font-semibold uppercase tracking-wider text-brand-ink-soft hover:text-rose-300 transition-colors"
             >
               Sair
             </button>
@@ -286,8 +286,8 @@ export default function AdminApp({ initialData }: { initialData: PortfolioData }
       </header>
 
       <div className="max-w-6xl mx-auto px-6 pt-6">
-        <div className="p-4 bg-amber-50/80 border border-amber-200/80 rounded-card flex items-start gap-3 text-xs text-amber-900 shadow-sm">
-          <AlertIcon className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-card flex items-start gap-3 text-xs text-amber-200 shadow-sm">
+          <AlertIcon className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <p>
             Esta página está protegida por login — você tem controle total para editar títulos, fotos do seu computador, temas e textos.
           </p>

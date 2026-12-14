@@ -1,47 +1,58 @@
 "use client";
 
 import type { PortfolioData } from "@/lib/types";
-import TopBar from "./TopBar";
-import Hero from "./Hero";
-import AlbumSection from "./AlbumSection";
+import Sidebar from "./Sidebar";
+import PhotoStrip from "./PhotoStrip";
 import AboutSection from "./AboutSection";
 import ContactSection from "./ContactSection";
 import Footer from "./Footer";
+import { selectedInCategory } from "@/lib/portfolioHelpers";
 import { DEFAULT_THEME, getThemeCssVariables } from "@/lib/themes";
 
 export default function PortfolioSite({ initialData }: { initialData: PortfolioData }) {
   const data = initialData;
-  const currentTheme = data.theme || DEFAULT_THEME;
-  const themeStyles = getThemeCssVariables(currentTheme);
+  const themeStyles = getThemeCssVariables(data.theme || DEFAULT_THEME);
+  const allPhotos = data.categories.flatMap((c) => selectedInCategory(data, c.id));
 
   return (
-    <div style={themeStyles} className="min-h-screen bg-brand-bg text-brand-ink transition-colors duration-300">
+    <div style={themeStyles} className="min-h-screen bg-brand-bg text-brand-ink">
       <a
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-accent-deep focus:text-brand-accent-ink focus:rounded-full focus:shadow-lg focus:font-semibold focus:text-sm"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-ink focus:text-brand-bg focus:text-sm"
         href="#conteudo"
       >
         Pular para o conteúdo
       </a>
 
-      <TopBar data={data} />
+      <Sidebar data={data} />
 
       <noscript>
-        <p className="bg-brand-accent-soft text-brand-ink text-center py-2.5 px-4 text-sm font-medium">
-          Ative o JavaScript para ver o portfólio completo — as fotos e os dados de contato são carregados
-          dinamicamente.
+        <p className="text-center py-2.5 px-4 text-sm text-brand-ink-soft">
+          Ative o JavaScript para ver o portfólio completo.
         </p>
       </noscript>
 
-      <main id="conteudo">
-        <Hero data={data} />
-        {data.categories.map((category, i) => (
-          <AlbumSection key={category.id} data={data} category={category} tint={i % 2 === 1} />
+      <main id="conteudo" className="md:pl-52">
+        <section id="topo" className="pt-6 md:pt-8 pb-16 flex flex-col gap-6">
+          <p className="px-6 md:px-10 text-sm text-brand-ink-soft">
+            {data.photographer.role || "Retratando vivências."}
+          </p>
+          <PhotoStrip photos={allPhotos} />
+        </section>
+
+        {data.categories.map((category) => (
+          <section key={category.id} id={category.id} className="py-16 flex flex-col gap-6 scroll-mt-4">
+            <div className="px-6 md:px-10">
+              <h2 className="text-[11px] uppercase tracking-[0.14em] text-brand-ink">{category.label}</h2>
+              {category.note && <p className="text-sm text-brand-ink-soft mt-2">{category.note}</p>}
+            </div>
+            <PhotoStrip photos={selectedInCategory(data, category.id)} />
+          </section>
         ))}
+
         <AboutSection data={data} />
         <ContactSection data={data} />
+        <Footer data={data} />
       </main>
-
-      <Footer data={data} />
     </div>
   );
 }

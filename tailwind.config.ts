@@ -39,11 +39,11 @@ const config: Config = {
         sans: ["var(--font-body)", '"Poppins"', '"Segoe UI"', "sans-serif"],
       },
       boxShadow: {
-        card: "0 14px 28px -12px rgba(201, 79, 127, 0.28), 0 3px 8px rgba(90, 51, 65, 0.1)",
-        badge: "0 16px 32px -12px rgba(201, 79, 127, 0.35), 0 4px 10px rgba(207, 159, 95, 0.18)",
+        card: "none",
+        badge: "none",
       },
       borderRadius: {
-        card: "6px",
+        card: "2px",
       },
     },
   },
