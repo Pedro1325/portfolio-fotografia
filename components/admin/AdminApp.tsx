@@ -6,9 +6,7 @@ import { signOut } from "next-auth/react";
 import { clone, buildExportSource } from "@/lib/adminHelpers";
 import {
   removePhoto,
-  selectThemePreset,
   updatePhoto,
-  updateTheme,
   uploadPhoto,
   replacePhotoFile,
   updateCategory,
@@ -26,8 +24,7 @@ import CategoryTable from "./CategoryTable";
 import AdminActions from "./AdminActions";
 import PhotographerProfileForm from "./PhotographerProfileForm";
 import type { PortfolioData, Photo, Category, Photographer } from "@/lib/types";
-import ThemeCustomizer from "./ThemeCustomizer";
-import { DEFAULT_THEME, getThemeCssVariables, type ThemeConfig } from "@/lib/themes";
+import ThemeToggle from "../ThemeToggle";
 
 export default function AdminApp({ initialData }: { initialData: PortfolioData }) {
   const [state, setState] = useState<PortfolioData>(initialData);
@@ -44,9 +41,6 @@ export default function AdminApp({ initialData }: { initialData: PortfolioData }
   const pendingPhotographerPatches = useRef<Partial<Photographer>>({});
   const pendingPhotographerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const currentTheme = state.theme || DEFAULT_THEME;
-  const themeStyles = getThemeCssVariables(currentTheme);
-
   function runStatus(promise: Promise<unknown>, okMessage: string, errMessage: string) {
     startTransition(async () => {
       try {
@@ -58,24 +52,6 @@ export default function AdminApp({ initialData }: { initialData: PortfolioData }
         setStatusError(true);
       }
     });
-  }
-
-  function handleThemeChange(patch: Partial<ThemeConfig>) {
-    const next = clone(state);
-    next.theme = { ...(next.theme || DEFAULT_THEME), ...patch };
-    setState(next);
-    runStatus(updateTheme(patch), "Cores personalizadas — salvas no banco.", "Não foi possível salvar as cores.");
-  }
-
-  function handleSelectPreset(preset: ThemeConfig) {
-    const next = clone(state);
-    next.theme = clone(preset);
-    setState(next);
-    runStatus(
-      selectThemePreset(preset),
-      `Paleta "${preset.name}" aplicada — salva no banco.`,
-      "Não foi possível aplicar a paleta."
-    );
   }
 
   function handleChange(id: string, patch: Partial<Photo>) {
@@ -251,7 +227,7 @@ export default function AdminApp({ initialData }: { initialData: PortfolioData }
   }
 
   return (
-    <div style={themeStyles} className="min-h-screen bg-brand-bg text-brand-ink transition-colors duration-300">
+    <div className="min-h-screen bg-brand-bg text-brand-ink transition-colors duration-300">
       <header className="sticky top-0 z-40 bg-brand-bg-raised/95 backdrop-blur-md border-b border-brand-line shadow-sm">
         <div className="max-w-6xl mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
           <Link
@@ -266,18 +242,19 @@ export default function AdminApp({ initialData }: { initialData: PortfolioData }
             <p
               className={`text-xs font-medium px-3 py-1 rounded-sm ${
                 statusError
-                  ? "bg-rose-500/100/10 text-rose-300 border border-rose-500/30"
-                  : "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
+                  ? "bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30"
+                  : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
               }`}
               role="status"
               aria-live="polite"
             >
               {isPending ? "Salvando…" : status}
             </p>
+            <ThemeToggle className="text-xs font-semibold uppercase tracking-wider text-brand-ink-soft hover:text-brand-ink transition-colors" />
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="text-xs font-semibold uppercase tracking-wider text-brand-ink-soft hover:text-rose-300 transition-colors"
+              className="text-xs font-semibold uppercase tracking-wider text-brand-ink-soft hover:text-rose-600 dark:hover:text-rose-300 transition-colors"
             >
               Sair
             </button>
@@ -286,8 +263,8 @@ export default function AdminApp({ initialData }: { initialData: PortfolioData }
       </header>
 
       <div className="max-w-6xl mx-auto px-6 pt-6">
-        <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-card flex items-start gap-3 text-xs text-amber-200 shadow-sm">
-          <AlertIcon className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-card flex items-start gap-3 text-xs text-amber-900 dark:text-amber-200 shadow-sm">
+          <AlertIcon className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <p>
             Esta página está protegida por login — você tem controle total para editar títulos, fotos do seu computador, temas e textos.
           </p>
@@ -296,12 +273,6 @@ export default function AdminApp({ initialData }: { initialData: PortfolioData }
 
       <main className="max-w-6xl mx-auto px-6 py-8 pb-32 flex flex-col gap-10">
         <AdminSummary state={state} />
-
-        <ThemeCustomizer
-          theme={state.theme || DEFAULT_THEME}
-          onChange={handleThemeChange}
-          onSelectPreset={handleSelectPreset}
-        />
 
         {/* 2. Perfil & Textos Principais */}
         <PhotographerProfileForm

@@ -58,7 +58,7 @@ export default function PhotoRow({ photo, onChange, onRemove, onReplaceFile }: P
               <CameraIcon className="w-5 h-5 opacity-60" />
             </span>
           ) : broken ? (
-            <span className="text-[9px] text-rose-400 p-1 text-center leading-tight">
+            <span className="text-[9px] text-rose-600 dark:text-rose-400 p-1 text-center leading-tight">
               não encontrada
             </span>
           ) : (
@@ -164,7 +164,7 @@ export default function PhotoRow({ photo, onChange, onRemove, onReplaceFile }: P
       <td className="p-2.5 text-center">
         <button
           type="button"
-          className="p-1.5 text-brand-ink-faint hover:text-rose-400 hover:bg-rose-500/10 rounded transition"
+          className="p-1.5 text-brand-ink-faint hover:text-rose-600 hover:bg-rose-500/10 rounded transition"
           aria-label="Remover foto"
           onClick={() => onRemove(photo)}
         >

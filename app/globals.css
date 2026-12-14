@@ -28,7 +28,28 @@
   --font-body: "Poppins", "Segoe UI", sans-serif;
 }
 
+:root[data-theme="light"] {
+  --brand-bg: #ffffff;
+  --brand-bg-tint: #f3f3f3;
+  --brand-bg-raised: #fafafa;
+  --brand-bg-inset: #f3f3f3;
+  --brand-line: rgba(0, 0, 0, 0.18);
+  --brand-line-soft: rgba(0, 0, 0, 0.1);
+  --brand-ink: #111111;
+  --brand-ink-soft: rgba(17, 17, 17, 0.72);
+  --brand-ink-faint: rgba(17, 17, 17, 0.5);
+  --brand-accent: #111111;
+  --brand-accent-strong: #111111;
+  --brand-accent-deep: #111111;
+  --brand-accent-soft: #f3f3f3;
+  --brand-accent-ink: #ffffff;
+  --brand-paper: #fafafa;
+  --brand-paper-ink: #111111;
+  color-scheme: light;
+}
+
 @layer base {
+  :root { color-scheme: dark; }
   html {
     scroll-behavior: smooth;
   }

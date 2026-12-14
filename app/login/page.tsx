@@ -3,6 +3,7 @@
 import { Suspense, useState, useTransition, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import ThemeToggle from "@/components/ThemeToggle";
 
 function LoginForm() {
   const router = useRouter();
@@ -30,7 +31,8 @@ function LoginForm() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-brand-bg px-6 py-12">
+    <main className="min-h-screen flex items-center justify-center bg-brand-bg text-brand-ink px-6 py-12">
+      <ThemeToggle className="fixed top-4 right-4 text-[11px] uppercase tracking-[0.14em] text-brand-ink-soft hover:text-brand-ink transition-colors" />
       <div className="w-full max-w-sm bg-brand-paper p-8 rounded-card border border-brand-line-soft/80 shadow-card flex flex-col gap-6">
         <div>
           <h1 className="font-display text-3xl text-brand-ink">Entrar</h1>
@@ -64,7 +66,7 @@ function LoginForm() {
             />
           </div>
 
-          {error && <p className="text-sm text-rose-300 bg-rose-500/100/10 border border-rose-500/30 rounded px-3 py-2">{error}</p>}
+          {error && <p className="text-sm text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded px-3 py-2">{error}</p>}
 
           <button
             type="submit"

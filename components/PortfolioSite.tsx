@@ -7,15 +7,13 @@ import AboutSection from "./AboutSection";
 import ContactSection from "./ContactSection";
 import Footer from "./Footer";
 import { selectedInCategory } from "@/lib/portfolioHelpers";
-import { DEFAULT_THEME, getThemeCssVariables } from "@/lib/themes";
 
 export default function PortfolioSite({ initialData }: { initialData: PortfolioData }) {
   const data = initialData;
-  const themeStyles = getThemeCssVariables(data.theme || DEFAULT_THEME);
   const allPhotos = data.categories.flatMap((c) => selectedInCategory(data, c.id));
 
   return (
-    <div style={themeStyles} className="min-h-screen bg-brand-bg text-brand-ink">
+    <div className="min-h-screen bg-brand-bg text-brand-ink">
       <a
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-ink focus:text-brand-bg focus:text-sm"
         href="#conteudo"

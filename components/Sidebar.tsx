@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { InstagramIcon, WhatsappIcon, MailIcon } from "./icons";
+import ThemeToggle from "./ThemeToggle";
 import type { PortfolioData } from "@/lib/types";
 
 const linkClass =
@@ -40,9 +41,12 @@ export default function Sidebar({ data }: { data: PortfolioData }) {
           ))}
           <a href="#sobre" className={linkClass} onClick={close}>Sobre mim</a>
           <a href="#contato" className={linkClass} onClick={close}>Contato</a>
+          <ThemeToggle className={`${linkClass} text-left md:hidden`} />
         </nav>
 
-        <div className="hidden md:flex mt-auto gap-3 text-brand-ink-faint">
+        <div className="hidden md:flex mt-auto flex-col gap-4 text-brand-ink-faint">
+          <ThemeToggle className={`${linkClass} text-left`} />
+          <div className="flex gap-3">
           {instagramHandle && (
             <a href={`https://instagram.com/${instagramHandle}`} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-brand-ink transition-colors">
               <InstagramIcon className="w-4 h-4" />
@@ -58,6 +62,7 @@ export default function Sidebar({ data }: { data: PortfolioData }) {
               <MailIcon className="w-4 h-4" />
             </a>
           )}
+          </div>
         </div>
       </div>
     </header>
