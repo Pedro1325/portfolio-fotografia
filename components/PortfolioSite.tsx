@@ -6,6 +6,7 @@ import PhotoStrip from "./PhotoStrip";
 import AboutSection from "./AboutSection";
 import ContactSection from "./ContactSection";
 import Footer from "./Footer";
+import ThemeToggle from "./ThemeToggle";
 import { selectedInCategory } from "@/lib/portfolioHelpers";
 
 export default function PortfolioSite({ initialData }: { initialData: PortfolioData }) {
@@ -20,6 +21,8 @@ export default function PortfolioSite({ initialData }: { initialData: PortfolioD
       >
         Pular para o conteúdo
       </a>
+
+      <ThemeToggle className="fixed top-4 right-4 z-50 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] bg-brand-bg text-brand-ink border border-brand-line hover:border-brand-ink transition-colors" />
 
       <Sidebar data={data} />
 
